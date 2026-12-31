@@ -1,0 +1,46 @@
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import confusion_matrix
+
+data = load_breast_cancer()
+
+X = data.data
+y = data.target
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42
+)
+
+model = make_pipeline(
+    StandardScaler(),
+    LogisticRegression(max_iter=5000)
+)
+
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+
+tn, fp, fn, tp = confusion_matrix(
+    y_test, y_pred
+).ravel()
+
+accuracy = (tp + tn) / (tp + tn + fp + fn)
+
+precision = tp / (tp + fp)
+
+recall = tp / (tp + fn)
+
+f1 = 2 * precision * recall / (precision + recall)
+
+print("TN:", tn)
+print("FP:", fp)
+print("FN:", fn)
+print("TP:", tp)
+
+print("Accuracy:", round(accuracy, 4))
+print("Precision:", round(precision, 4))
+print("Recall:", round(recall, 4))
+print("F1 Score:", round(f1, 4))
